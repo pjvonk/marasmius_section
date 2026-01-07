@@ -28,7 +28,7 @@ parallel -j $JOBS "fastqc \
                     -t ${CPUS_PER_JOB} \
                     ${FASTQ_FOLDER}/{1}_{2}_1.fq.gz \
                     ${FASTQ_FOLDER}/{1}_{2}_2.fq.gz \
-                    > ./logs/{1}_{2}L_fastqc.log 2>&1" :::: ${SAMPLE_LIST} :::: ${TISSUE_LIST}
+                    > ./logs/{1}_{2}_fastqc.log 2>&1" :::: ${SAMPLE_LIST} :::: ${TISSUE_LIST}
 
 #Use cutadapt to trim reads to a minimum quality and minimum length
 echo "Starting cutadapt to trim reads to a minimum quality of ${MIN_QUALITY} and minimum length of ${MIN_READ_LENGTH}..."
