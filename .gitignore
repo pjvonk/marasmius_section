@@ -5,6 +5,7 @@
 *.fai
 *.dict
 *.idx
+*.out
 reference_genome/
 aligned_reads/
 fastq_files/
