@@ -1,0 +1,12 @@
+*.log
+*.bam
+*.bai
+*.vcf
+*.fai
+*.dict
+*.idx
+reference_genome/
+aligned_reads/
+fastq_files/
+logs/
+vcf_output
