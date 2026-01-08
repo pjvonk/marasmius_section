@@ -6,8 +6,9 @@
 *.dict
 *.idx
 *.out
+*.xlsx
 reference_genome/
 aligned_reads/
 fastq_files/
 logs/
-vcf_output
+vcf_output/
