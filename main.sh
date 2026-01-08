@@ -69,7 +69,7 @@ parallel -j $JOBS "picard AddOrReplaceReadGroups \
                     RGLB=lib1 \
                     RGPL=ILLUMINA \
                     RGPU=unit1 \
-                    RGSM={1} \
+                    RGSM={1}_{2} \
                     > ./logs/{1}_{2}_addorreplacereadgroup.log 2>&1" :::: ${SAMPLE_LIST} :::: ${TISSUE_LIST}
 
 #indexing the bam files with read groups
