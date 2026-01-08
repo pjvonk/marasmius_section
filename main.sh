@@ -72,16 +72,6 @@ parallel -j $JOBS "picard AddOrReplaceReadGroups \
                     RGSM={1} \
                     > ./logs/{1}_{2}_addorreplacereadgroup.log 2>&1" :::: ${SAMPLE_LIST} :::: ${TISSUE_LIST}
 
-parallel -j $JOBS "picard AddOrReplaceReadGroups \
-                    I=${ALIGNED_READS_FOLDER}/{1}_{2}.sorted.bam \
-                    O=${ALIGNED_READS_FOLDER}/{1}_{2}.rg_added.bam \
-                    RGID={#} \
-                    RGLB=lib1 \
-                    RGPL=ILLUMINA \
-                    RGPU=unit1 \
-                    RGSM={1} \
-                    > ./logs/{1}_{2}_addorreplacereadgroup.log 2>&1" :::: ${SAMPLE_LIST} :::: ${TISSUE_LIST}
-
 #indexing the bam files with read groups
 echo "Indexing the bam files with read groups..."
 parallel -j $JOBS "samtools index ${ALIGNED_READS_FOLDER}/{1}_{2}.rg_added.bam" :::: ${SAMPLE_LIST} :::: ${TISSUE_LIST}
