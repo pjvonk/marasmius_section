@@ -132,15 +132,43 @@ freebayes -f reference_genome/Maror2.assembly.fasta aligned_reads/final_bams/SUF
 I can add two options:
 `--min-base-quality 3` and `--min-mapping-quality 1`
 
-I start by testing this on SUF001_NE L and S. I get a lot more variants than anticipated
-I get 530060 SNPs compared to the reference without quality parameters and 529849 with quality parameters. 
+I then start filtering:
 
-I will now start filtering on multiple levels on the sample without quiality filtering. The depth of SUF001_NE_S and L is 70.9482 and 117.771 respectively. I set their depth allowance to 35-140 and 58-234 respectively.
+First I make an intersect with the repeats, removing any SNPs in repeat regions:
+I obtained the 2.3 repeatmasker gff from Markus and convert this into a bed file as so: 
+`gff2bed < Maror2.repeats.gff > Maror2.repeats.bed`
 
-I start by compressing and indexing: `bgzip -c {}.vcf > {}.vcf.gz && tabix {}.vcf.gz`
+I then remove any overlaps with repeats:
+`bedtools intersect -v -header -a SUF001_NE.vcf -b ../../reference_genome/Maror2.repeats.bed > SUF001_NE.nr.vcf`
 
-Next I can filter on multiple thing. First quality:
-`bcftools filter -i 'QUAL > 20' -O z -o SUF001_NE.qualfilt.vcf.gz SUF001_NE.vcf.gz`
+SNP count from 508365 > 328991
+
+Then I convert the vcf file to a vcf.gz and index it:
+```bash
+bgzip -c SUF001_NE.nr.vcf > SUF001_NE.nr.vcf.gz
+tabix -p vcf SUF001_NE.nr.vcf.gz
+```
+
+Next I can start filtering on quality and depth of the SNPs. 
+
+I start with a quality filtering of 20 and of 30:
+```bash
+bcftools filter -i 'QUAL > 20' -O z -o SUF001_NE.q20.nr.vcf.gz SUF001_NE.nr.vcf.gz
+bcftools filter -i 'QUAL > 30' -O z -o SUF001_NE.q30.nr.vcf.gz SUF001_NE.nr.vcf.gz
+```
+SNPS go from 328991 > 300776/300357 respectively, so I select the Q30 filter.
+
+Next we calculate the depth with the following script:
+
+```bash
+samtools depth ../../aligned_reads/final_bams/SUF001_NE_L.final.bam | awk '{sum+=$3; cnt++} END {print sum/cnt}'
+samtools depth ../../aligned_reads/final_bams/SUF001_NE_S.final.bam | awk '{sum+=$3; cnt++} END {print sum/cnt}'
+```
+
+The depths are 120.95 and 72.9377 respectively
+
+## Below is not yet performed:
+
 
 We go from 530060 to 393344 variants
 
