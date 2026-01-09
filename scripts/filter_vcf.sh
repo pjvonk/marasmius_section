@@ -25,10 +25,6 @@ echo "Compressing and indexing the vcf file..."
 bgzip -c ./vcf_output/filtered_vcfs/${sample}.no_repeats.vcf > ./vcf_output/filtered_vcfs/${sample}.no_repeats.vcf.gz
 tabix -p vcf ./vcf_output/filtered_vcfs/${sample}.no_repeats.vcf.gz
 
-#also compressing the original vcf file to save space
-bgzip -c ./vcf_output/${sample}.vcf > ./vcf_output/${sample}.vcf.gz
-tabix -p vcf ./vcf_output/${sample}.vcf.gz
-
 #removing the uncompressed vcf files to save space
 rm ./vcf_output/filtered_vcfs/${sample}.no_repeats.vcf
 
