@@ -106,3 +106,6 @@ parallel -j $JOBS "freebayes \
                     ${ALIGNED_READS_FOLDER}/final_bams/{}_L.final.bam \
                     ${ALIGNED_READS_FOLDER}/final_bams/{}_S.final.bam \
                     > ${VCF_OUTPUT_FOLDER}/{}.vcf" :::: ${SAMPLE_LIST}
+
+#then we can filter the VCF files with a separate script
+parallel -j $JOBS "./scripts/filter_vcf.sh {}" :::: ${SAMPLE_LIST}
