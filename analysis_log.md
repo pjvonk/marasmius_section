@@ -132,15 +132,20 @@ I can add two options:
 
 I then start filtering:
 
+I test this with SUF001_NE.vcf
+
+I count SNPS with `bcftools query -f '[%SAMPLE %GT\n]' SUF001_NE.vcf | grep -v '0/0' | grep -v '\./\.' | cut -f1 -d' ' | sort | uniq -c`
+
+Initial SNPs: L: 420767, S: 420953
+
 First I make an intersect with the repeats, removing any SNPs in repeat regions:
 I obtained the 2.3 repeatmasker gff from Markus and convert this into a bed file as so: 
 `gff2bed < Maror2.repeats.gff > Maror2.repeats.bed`
 
-
-<mark> I should repeat this </mark>
-
 I then remove any overlaps with repeats:
 `bedtools intersect -v -header -a SUF001_NE.vcf -b ../../reference_genome/Maror2.repeats.bed > SUF001_NE.nr.vcf`
+
+This reduces SNPs to: 309302 and 309561 for L and S respectively
 
 
 Then I convert the vcf file to a vcf.gz and index it:
@@ -156,7 +161,11 @@ I start with a quality filtering of 20 and of 30:
 bcftools filter -i 'QUAL > 20' -O z -o SUF001_NE.q20.nr.vcf.gz SUF001_NE.nr.vcf.gz
 bcftools filter -i 'QUAL > 30' -O z -o SUF001_NE.q30.nr.vcf.gz SUF001_NE.nr.vcf.gz
 ```
-SNPS go from 328991 > 300776/300357 respectively, so I select the Q30 filter.
+Q20 SNPs: 302498 and 301888 respectively for L and S
+
+Q30 SNPs: 301933 and 301369 respectively for L and S
+
+I continue with Q30 as this does not substantially reduce the number of SNPs
 
 Next we calculate the depth with the following script:
 
@@ -167,7 +176,7 @@ samtools depth ../../aligned_reads/final_bams/SUF001_NE_S.final.bam | awk '{sum+
 
 The depths are 120.95 and 72.9377 respectively
 
-Next I implement this in such a way that I calculate the minimum and maximim depth
+Next I implement this in such a way that I calculate the minimum and maximim depth as 0.5x and 2x the average depth:
 ```bash
 DPL=$(samtools depth ../../aligned_reads/final_bams/SUF001_NE_L.final.bam | awk '{sum+=$3; cnt++} END {print sum/cnt}')
 MINDPL=$(awk -v n=$DPL 'BEGIN {print int(n * 0.5 + 0.5)}')
@@ -178,54 +187,54 @@ MINDPS=$(awk -v n=$DPS 'BEGIN {print int(n * 0.5 + 0.5)}')
 MAXDPS=$(awk -v n=$DPS 'BEGIN {print int(n * 2 + 0.5)}')
 ```
 
+Since it is hard to filter on a specific sample name, I instead 
+`bcftools view -s $(bcftools query -l SUF001_NE.q30.nr.vcf.gz | sort | tr '\n' ',' | sed 's/,$//') SUF001_NE.q30.nr.vcf.gz -O z -o SUF001_NE.ssort.q30.nr.vcf.gz`
+
 I can then apply it as a filter:
 ```bash
 bcftools filter \
--i "((FORMAT/DP:SUF001_NE_L > ${MINDPL} && FORMAT/DP:SUF001_NE_L < ${MAXDPL}) && (FORMAT/DP:SUF001_NE_S > ${MINDPS} && FORMAT/DP:SUF001_NE_S < ${MAXDPS}))" \
+-i "((FORMAT/DP[0] > ${MINDPL} && FORMAT/DP[0] < ${MAXDPL}) && (FORMAT/DP[1] > ${MINDPS} && FORMAT/DP[1] < ${MAXDPS}))" \
 -O z \
--o SUF001_NE.dp.q30.nr.vcf.gz \
-SUF001_NE.q30.nr.vcf.gz
+-o SUF001_NE.dp.ssort.q30.nr.vcf.gz \
+SUF001_NE.ssort.q30.nr.vcf.gz
 
-tabix -p vcf SUF001_NE.dp.q30.nr.vcf.gz
+tabix -p vcf SUF001_NE.dp.ssort.q30.nr.vcf.gz
 ```
 
-## Below is not yet performed:
+After that filter I end with 276037 and 275594 SNPs for L and S respectively
 
-
-We go from 530060 to 393344 variants
-
-Then we also filter on depth: 
-So here we say the DP of sample 0 should be between 35 and 140 and sample 1 between 58 and 232
-```bash
-bcftools filter \
--i '((FMT/DP[0] > 35 && FMT/DP[0] < 140) || (FMT/DP[1] > 58 && FMT/DP[1] < 232))' \
--O z \
--o SUF001_NE.DPfilt.vcf.gz \
-SUF001_NE.qualfilt.vcf.gz
-```
-
-Then it goes down to 345470
-
-Now I need to select sites where one is heterozygous and the other homozygous.
-Here we say either sample 0 is homozygous and 1 is heterozygous, or sample 0 is heterozygous and sample 1 is homozygous. 
+Next we select variants that are homozygous in one and heterozygous in another
 ```bash
 bcftools filter \
 -i '((GT[0]="hom" && GT[1]="het") || (GT[0]="het" && GT[1]="hom"))' \
 -O z \
--o SUF001_NE.homhet.vcf.gz  \
-SUF001_NE.DPfilt.vcf.gz
+-o SUF001_NE.homhet.dp.ssort.q30.nr.vcf.gz \
+SUF001_NE.dp.ssort.q30.nr.vcf.gz
+
+tabix -p vcf SUF001_NE.homhet.dp.ssort.q30.nr.vcf.gz
 ```
 
-Finally I want to have the allele frequency between 0.3 and 0.7 to ensure that it is a proper heterozygote. 
-Here we check if OR sample 0 is het and has an AD (alternative depth) of 0.3 to 0.7 OR sample 1 het and has an AD of 0.3 to 0.7
+This substantially reduced the variant count to 1000 and 557 for L and S respectively
+
+Finally, I apply a filter to take a heterozygosity of 0.4 to 0.6
 ```bash
 bcftools filter \
--i '((GT[0]="het" && (AD[0:1]/FMT/DP[0] >= 0.3 && AD[0:1]/FMT/DP[0] <= 0.7)) || \
-(GT[1]="het" && (AD[1:1]/FMT/DP[1] >= 0.3 && AD[1:1]/FMT/DP[1] <= 0.7)))' \
+-i '(GT[0] ~ "het" && AD[0:1]/(AD[0:0]+AD[0:1]) >= 0.4 && AD[0:1]/(AD[0:0]+AD[0:1]) <= 0.6) || (GT[1] ~ "het" && AD[1:1]/(AD[1:0]+AD[1:1]) >= 0.4 && AD[1:1]/(AD[1:0]+AD[1:1]) <= 0.6)'  \
 -O z \
--o SUF001_NE.truehet.vcf.gz \
-SUF001_NE.homhet.vcf.gz
+-o SUF001_NE.AF.homhet.dp.ssort.q30.nr.vcf.gz \
+SUF001_NE.homhet.dp.ssort.q30.nr.vcf.gz
+
+tabix -p vcf SUF001_NE.AF.homhet.dp.ssort.q30.nr.vcf.gz
 ```
 
-This results in 474 SNPs. This is still more than I expected. Changing it to 0.4 to 0.6 reduces it to 99. which is what I did. 
+I then finally end up with 7 and 11 variants respectively
+
+Retried:
+```bash
+bcftools filter \
+-i '((GT[0]="het" && ((AD[0:1] / (AD[0:0] + AD[0:1]) => 0.4) && (AD[0:1] / (AD[0:0] + AD[0:1]) =< 0.6))) || (GT[1]="het" &&  ((AD[1:1] / (AD[1:0] + AD[1:1]) => 0.4) && (AD[1:1] / (AD[1:0] + AD[1:1]) =< 0.6))))' \
+-O z \
+-o SUF001_NE.AD.homhet.dp.ssort.q30.nr.vcf.gz \
+SUF001_NE.homhet.dp.ssort.q30.nr.vcf.gz
+```
 
