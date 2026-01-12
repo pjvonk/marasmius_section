@@ -91,3 +91,11 @@ bcftools filter \
 tabix -p vcf ./vcf_output/filtered_vcfs/${sample}.final.vcf.gz
 
 echo "Filtering completed for sample $sample. Final filtered VCF is located at ./vcf_output/filtered_vcfs/${sample}.final.vcf.gz"
+
+#moving other files to a separate folder to keep things tidy
+mkdir -p ./vcf_output/filtered_vcfs/intermediate_files/
+mv ./vcf_output/filtered_vcfs/*.hom_het_filtered.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/
+mv ./vcf_output/filtered_vcfs/*.no_repeats.sorted.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/
+mv ./vcf_output/filtered_vcfs/*.no_repeats.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/
+mv ./vcf_output/filtered_vcfs/*.qual_depth_filtered.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/
+mv ./vcf_output/filtered_vcfs/*.qual_filtered.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/
