@@ -187,7 +187,7 @@ MINDPS=$(awk -v n=$DPS 'BEGIN {print int(n * 0.5 + 0.5)}')
 MAXDPS=$(awk -v n=$DPS 'BEGIN {print int(n * 2 + 0.5)}')
 ```
 
-Since it is hard to filter on a specific sample name, I instead 
+Since it is hard to filter on a specific sample name, I instead sort
 `bcftools view -s $(bcftools query -l SUF001_NE.q30.nr.vcf.gz | sort | tr '\n' ',' | sed 's/,$//') SUF001_NE.q30.nr.vcf.gz -O z -o SUF001_NE.ssort.q30.nr.vcf.gz`
 
 I can then apply it as a filter:
@@ -227,14 +227,4 @@ SUF001_NE.homhet.dp.ssort.q30.nr.vcf.gz
 tabix -p vcf SUF001_NE.AF.homhet.dp.ssort.q30.nr.vcf.gz
 ```
 
-I then finally end up with 7 and 11 variants respectively
-
-Retried:
-```bash
-bcftools filter \
--i '((GT[0]="het" && ((AD[0:1] / (AD[0:0] + AD[0:1]) => 0.4) && (AD[0:1] / (AD[0:0] + AD[0:1]) =< 0.6))) || (GT[1]="het" &&  ((AD[1:1] / (AD[1:0] + AD[1:1]) => 0.4) && (AD[1:1] / (AD[1:0] + AD[1:1]) =< 0.6))))' \
--O z \
--o SUF001_NE.AD.homhet.dp.ssort.q30.nr.vcf.gz \
-SUF001_NE.homhet.dp.ssort.q30.nr.vcf.gz
-```
-
+This last set has to be checked manually
