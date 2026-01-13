@@ -102,6 +102,7 @@ echo "Starting variant calling with Freebayes..."
 parallel -j $JOBS "freebayes \
                     --min-base-quality ${FREEBAYES_MIN_BASE_QUALITY} \
                     --min-mapping-quality ${FREEBAYES_MIN_MAPPING_QUALITY} \
+                    --min-coverage ${FREEBAYES_MIN_COVERAGE} \
                     -f ${REFERENCE_GENOME} \
                     ${ALIGNED_READS_FOLDER}/final_bams/{}_L.final.bam \
                     ${ALIGNED_READS_FOLDER}/final_bams/{}_S.final.bam \
