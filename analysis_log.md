@@ -228,3 +228,12 @@ tabix -p vcf SUF001_NE.AF.homhet.dp.ssort.q30.nr.vcf.gz
 ```
 
 This last set has to be checked manually
+
+
+# Manual analysis
+
+From here on, I cannot rely on computational filtering anymore and insteal have to perform manual filtering.
+
+I create TSV files that I can load into an excel with `bcftools view -H $SAMPLE.vcf > $SAMPLE.tsv`
+
+Then I manually go through everything.
