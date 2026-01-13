@@ -237,3 +237,19 @@ From here on, I cannot rely on computational filtering anymore and insteal have 
 I create TSV files that I can load into an excel with `bcftools view -H $SAMPLE.vcf > $SAMPLE.tsv`
 
 Then I manually go through everything.
+
+# Run 2
+
+After considering the results I noticed many wrong calls and many missed calls. I think this has to do with two things, namely that I call the filters independently, so if I remove one based on quality, and then select the hom/het, SNPs around poor quality fall out. 
+I combined the filters into one as follows:
+
+```bash
+bcftools filter -i "QUAL >= 30 && FORMAT/DP[0] >= 10 && FORMAT/DP[1] >= 10 && ( \
+  (GT[0] = \"hom\" && GT[1] = \"hom\" && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) >= ${MIN_HET} && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) <= ${MAX_HET}) || \
+  (GT[0] = \"hom\" && GT[1] = \"het\" && (FORMAT/AD[1:1])/(FORMAT/AD[1:0]+FORMAT/AD[1:1]) >= ${MIN_HET} && (FORMAT/AD[1:1])/(FORMAT/AD[1:0]+FORMAT/AD[1:1]) <= ${MAX_HET}))" \
+   ./vcf_output/filtered_vcfs/${sample}.no_repeats.sorted.vcf.gz -o ./vcf_output/filtered_vcfs/${sample}.final.vcf.gz
+```
+
+In addition, I increased the min-mapping-quality and min-base-quality to 20, and included a min-coverage of 10 as well.
+
+I reran the entire pipeline, for future projects I should probably leave out the analysis parts that have already been performed.
