@@ -40,11 +40,6 @@ bcftools filter -i "QUAL >= 30 && FORMAT/DP[0] >= 10 && FORMAT/DP[1] >= 10 && ( 
   (GT[0] = \"hom\" && GT[1] = \"hom\" && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) >= ${MIN_HET} && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) <= ${MAX_HET}) || \
   (GT[0] = \"hom\" && GT[1] = \"het\" && (FORMAT/AD[1:1])/(FORMAT/AD[1:0]+FORMAT/AD[1:1]) >= ${MIN_HET} && (FORMAT/AD[1:1])/(FORMAT/AD[1:0]+FORMAT/AD[1:1]) <= ${MAX_HET}))" \
    ./vcf_output/filtered_vcfs/${sample}.no_repeats.sorted.vcf.gz -o ./vcf_output/filtered_vcfs/${sample}.final.vcf.gz
+tabix -p vcf ./vcf_output/filtered_vcfs/${sample}.final.vcf.gz
 
 echo "Filtering completed for sample $sample. Final filtered VCF is located at ./vcf_output/filtered_vcfs/${sample}.final.vcf.gz"
-
-
-#moving other files to a separate folder to keep things tidy
-mkdir -p ./vcf_output/filtered_vcfs/intermediate_files/
-mv ./vcf_output/filtered_vcfs/*.no_repeats.sorted.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/
-mv ./vcf_output/filtered_vcfs/*.no_repeats.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/

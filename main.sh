@@ -110,3 +110,8 @@ parallel -j $JOBS "freebayes \
 
 #then we can filter the VCF files with a separate script
 parallel -j $JOBS "./scripts/filter_vcf.sh {}" :::: ${SAMPLE_LIST}
+
+#moving other files to a separate folder to keep things tidy
+mkdir -p ./vcf_output/filtered_vcfs/intermediate_files/
+mv ./vcf_output/filtered_vcfs/*.no_repeats.sorted.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/
+mv ./vcf_output/filtered_vcfs/*.no_repeats.vcf.gz* ./vcf_output/filtered_vcfs/intermediate_files/
