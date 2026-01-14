@@ -244,8 +244,8 @@ After considering the results I noticed many wrong calls and many missed calls. 
 I combined the filters into one as follows:
 
 ```bash
-bcftools filter -i "QUAL >= 30 && FORMAT/DP[0] >= 10 && FORMAT/DP[1] >= 10 && ( \
-  (GT[0] = \"hom\" && GT[1] = \"hom\" && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) >= ${MIN_HET} && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) <= ${MAX_HET}) || \
+bcftools filter -i "QUAL >= 30 && FORMAT/DP[0] >= $MINDPL && FORMAT/DP[0] <= $MAXDPL && FORMAT/DP[1] >= $MINDPS && FORMAT/DP[1] <= $MAXDPS && ( \
+  (GT[0] = \"het\" && GT[1] = \"hom\" && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) >= ${MIN_HET} && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) <= ${MAX_HET}) || \
   (GT[0] = \"hom\" && GT[1] = \"het\" && (FORMAT/AD[1:1])/(FORMAT/AD[1:0]+FORMAT/AD[1:1]) >= ${MIN_HET} && (FORMAT/AD[1:1])/(FORMAT/AD[1:0]+FORMAT/AD[1:1]) <= ${MAX_HET}))" \
    ./vcf_output/filtered_vcfs/${sample}.no_repeats.sorted.vcf.gz -o ./vcf_output/filtered_vcfs/${sample}.final.vcf.gz
 ```
@@ -253,3 +253,68 @@ bcftools filter -i "QUAL >= 30 && FORMAT/DP[0] >= 10 && FORMAT/DP[1] >= 10 && ( 
 In addition, I increased the min-mapping-quality and min-base-quality to 20, and included a min-coverage of 10 as well.
 
 I reran the entire pipeline, for future projects I should probably leave out the analysis parts that have already been performed.
+
+This resulted in a much better calling. It is still not perfect, but I trust the dataset more. 
+12/24 samples have SNPs in both tissues:
+SUF001_NE.final.vcf.gz
+      5 SUF001_NE_S
+SUF002_N.final.vcf.gz
+      1 SUF002_N_L
+      3 SUF002_N_S
+SUF003_NE.final.vcf.gz
+      1 SUF003_NE_L
+     12 SUF003_NE_S
+SUF004_SW.final.vcf.gz
+      2 SUF004_SW_L
+      8 SUF004_SW_S
+SUF005_NE.final.vcf.gz
+SUF005_S.final.vcf.gz
+      3 SUF005_S_L
+      3 SUF005_S_S
+SUF006_SE.final.vcf.gz
+      1 SUF006_SE_S
+SUF007_W.final.vcf.gz
+    244 SUF007_W_L
+      2 SUF007_W_S
+SUF008_N.final.vcf.gz
+      2 SUF008_N_L
+SUF009_SW.final.vcf.gz
+      3 SUF009_SW_L
+      2 SUF009_SW_S
+SUF010_ENE.final.vcf.gz
+      3 SUF010_ENE_L
+      1 SUF010_ENE_S
+SUF010_S.final.vcf.gz
+SUF011_E.final.vcf.gz
+      4 SUF011_E_L
+     17 SUF011_E_S
+SUF012_S.final.vcf.gz
+      2 SUF012_S_S
+SUF013_S.final.vcf.gz
+      2 SUF013_S_L
+SUF014_S.final.vcf.gz
+    378 SUF014_S_S
+SUF015_S.final.vcf.gz
+      1 SUF015_S_L
+      1 SUF015_S_S
+SUF016_SE.final.vcf.gz
+SUF016_WNW.final.vcf.gz
+      1 SUF016_WNW_L
+     14 SUF016_WNW_S
+SUF017_S.final.vcf.gz
+     21 SUF017_S_L
+      2 SUF017_S_S
+SUF018_E.final.vcf.gz
+      1 SUF018_E_L
+      1 SUF018_E_S
+SUF019_NNW.final.vcf.gz
+      2 SUF019_NNW_S
+SUF019_S.final.vcf.gz
+      2 SUF019_S_S
+SUF020_N.final.vcf.gz
+
+Note that this count is not perfect. I count only those HOM_REF in 1 and HET in another, but it is also possible for a SNP to be HOM_VAR. Of course many sites in the loss of heterozygosity sample have this. I should therefore go into the samples and Identify prime candidates.
+
+On average, the stipes had more mutations, even if we only consider the samples without the hemizygosity events. This is in line with previous studies. I now think I should focus first on those with the hemizygosity, as here the lost allele gives many options. 
+
+I discuss the candidates in my lab journal
