@@ -7,6 +7,7 @@ sample=$1 #sample coming from command line
 #setting variables
 MIN_DP=0.4
 MAX_DP=2.1
+REPEATS_FILE=../reference_genome/Maror2.repeats.bed
 
 #making output directory
 mkdir -p ../aligned_reads/final_bams/callable_sites
@@ -31,12 +32,16 @@ MAXDPS=$(awk -v n=$DPS -v m=$MAX_DP 'BEGIN {print int(n * m + 0.5)}')
 mosdepth --quantize 0:${MINDPL}:${MAXDPL}: --no-per-base ../aligned_reads/final_bams/callable_sites/${sample}_L.callable $BAM_FILE_L
 mosdepth --quantize 0:${MINDPS}:${MAXDPS}: --no-per-base ../aligned_reads/final_bams/callable_sites/${sample}_S.callable $BAM_FILE_S
 
+#filtering out repetitive regions from callable sites
+bedtools subtract -a ../aligned_reads/final_bams/callable_sites/${sample}_L.callable.quantized.bed.gz -b ${REPEATS_FILE} > ../aligned_reads/final_bams/callable_sites/${sample}_L.callable.quantized.no_repeats.bed
+bedtools subtract -a ../aligned_reads/final_bams/callable_sites/${sample}_S.callable.quantized.bed.gz -b ${REPEATS_FILE} > ../aligned_reads/final_bams/callable_sites/${sample}_S.callable.quantized.no_repeats.bed
+
 #calculate the actual callable sites
-callable_L=$(zcat ../aligned_reads/final_bams/callable_sites/${sample}_L.callable.quantized.bed.gz | \
+callable_L=$(cat ../aligned_reads/final_bams/callable_sites/${sample}_L.callable.quantized.no_repeats.bed | \
 awk -v min="${MINDPL}" -v max="${MAXDPL}" '$4 == min":"max' | \
 awk '{sum += ($3 - $2)} END {print sum}')
 
-callable_S=$(zcat ../aligned_reads/final_bams/callable_sites/${sample}_S.callable.quantized.bed.gz | \
+callable_S=$(cat ../aligned_reads/final_bams/callable_sites/${sample}_S.callable.quantized.no_repeats.bed | \
 awk -v min="${MINDPS}" -v max="${MAXDPS}" '$4 == min":"max' | \
 awk '{sum += ($3 - $2)} END {print sum}')
 
