@@ -313,8 +313,18 @@ SUF019_S.final.vcf.gz
       2 SUF019_S_S
 SUF020_N.final.vcf.gz
 
-Note that this count is not perfect. I count only those HOM_REF in 1 and HET in another, but it is also possible for a SNP to be HOM_VAR. Of course many sites in the loss of heterozygosity sample have this. I should therefore go into the samples and Identify prime candidates.
+On average, the stipes had more mutations. This is in line with previous studies. I now think I should focus first on those with the hemizygosity, as here the lost allele gives many options. 
 
-On average, the stipes had more mutations, even if we only consider the samples without the hemizygosity events. This is in line with previous studies. I now think I should focus first on those with the hemizygosity, as here the lost allele gives many options. 
+I discuss the candidates in my lab journal and annotated those that may be used for staining.
 
-I discuss the candidates in my lab journal
+## testing the different frequencies of mutations.
+I now implemented a script to determine the number of callable sites, by countiung the spots that had the required read depth (between 0.4 and 2.1) and did not overlap with a repetitive element. This is implemented in determine_callable_sites.sh
+
+I then determined the differences in mutations counts in a mutation rate script. I implemented this in mutation_rate.ipynb. There I implement a mixed linear model with either a poisson or negative binominal distribution. Both have similar results.
+
+# TODO
+Implement statistics collections on both reads and SNPs.
+
+Implement a README document
+
+Improve on the data plotting
