@@ -53,7 +53,7 @@ echo "Average depth for stipe sample is $DPS, setting min depth to $MINDPS and m
 
 #step 6, applying the filter
 echo "Applying filters..."
-bcftools filter -i "QUAL >= 30 && FORMAT/DP[0] >= $MINDPL && FORMAT/DP[0] <= $MAXDPL && FORMAT/DP[1] >= $MINDPS && FORMAT/DP[1] <= $MAXDPS && ( \
+bcftools filter -i "QUAL >= $SNP_QUAL && FORMAT/DP[0] >= $MINDPL && FORMAT/DP[0] <= $MAXDPL && FORMAT/DP[1] >= $MINDPS && FORMAT/DP[1] <= $MAXDPS && ( \
   (GT[0] = \"het\" && GT[1] = \"hom\" && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) >= ${MIN_HET} && (FORMAT/AD[0:1])/(FORMAT/AD[0:0]+FORMAT/AD[0:1]) <= ${MAX_HET}) || \
   (GT[0] = \"hom\" && GT[1] = \"het\" && (FORMAT/AD[1:1])/(FORMAT/AD[1:0]+FORMAT/AD[1:1]) >= ${MIN_HET} && (FORMAT/AD[1:1])/(FORMAT/AD[1:0]+FORMAT/AD[1:1]) <= ${MAX_HET}))" \
    ./vcf_output/filtered_vcfs/${sample}.no_repeats.sorted.vcf.gz -o ./vcf_output/filtered_vcfs/${sample}.final.vcf.gz
