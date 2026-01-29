@@ -13,3 +13,5 @@ fastq_files/
 logs/
 vcf_output/
 run1/
+assembled_genomes/
+local_alignment/
